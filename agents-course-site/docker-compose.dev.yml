@@ -1,0 +1,26 @@
+version: '3.8'
+services:
+  app:
+    image: node:20-alpine
+    working_dir: /app
+    environment:
+      # Bỏ qua SSL verification
+      - NODE_TLS_REJECT_UNAUTHORIZED=0
+      - npm_config_strict_ssl=false
+      - npm_config_fetch_timeout=60000
+      - npm_config_fetch_retries=5
+    volumes:
+      - .:/app
+      # Tách node_modules ra volume riêng để tránh conflict với host
+      # - node_modules:/app/node_modules
+    ports:
+      - "3000:3000"
+    command: >
+      sh -c "
+        npm config set strict-ssl false &&
+        npm install --force &&
+        npm start -- --host 0.0.0.0
+      "
+
+volumes:
+  node_modules:
